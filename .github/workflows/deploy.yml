@@ -1,0 +1,43 @@
+name: Build and deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  AWS_REGION: ap-southeast-2
+  REPOSITORY: spam-detector
+  CLUSTER: spam-cluster
+  SERVICE: spam-service
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push image
+        run: |
+          IMAGE=${{ steps.ecr.outputs.registry }}/$REPOSITORY:latest
+          docker build -t $IMAGE .
+          docker push $IMAGE
+
+      - name: Deploy to ECS
+        run: |
+          STATUS=$(aws ecs describe-services --cluster $CLUSTER --services $SERVICE --query 'services[0].status' --output text || true)
+          if [ "$STATUS" = "ACTIVE" ]; then
+            aws ecs update-service --cluster $CLUSTER --service $SERVICE --force-new-deployment > /dev/null
+            aws ecs wait services-stable --cluster $CLUSTER --services $SERVICE
+          else
+            echo "Service not found yet, skipping deploy"
+          fi
