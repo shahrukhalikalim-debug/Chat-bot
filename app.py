@@ -1,33 +1,71 @@
-import joblib
+import random
+
 import streamlit as st
 
-st.set_page_config(page_title="SMS Spam Detector")
+MOVES = ["Rock", "Paper", "Scissors"]
+ICONS = {"Rock": "✊", "Paper": "✋", "Scissors": "✌️"}
+BEATS = {"Rock": "Scissors", "Paper": "Rock", "Scissors": "Paper"}  # key beats value
+COUNTER = {loser: winner for winner, loser in BEATS.items()}
+
+st.set_page_config(page_title="Mind Reader AI", page_icon="🧠")
 
 
-@st.cache_resource
-def load_model():
-    return joblib.load("model.pkl")
+def predict(history):
+    """Guess the player's next move from what they did after the same recent moves."""
+    for size in (3, 2, 1):
+        if len(history) <= size:
+            continue
+        recent = history[-size:]
+        followers = [history[i + size] for i in range(len(history) - size)
+                     if history[i:i + size] == recent]
+        if followers:
+            counts = {m: followers.count(m) for m in MOVES}
+            best = max(counts.values())
+            guess = random.choice([m for m in MOVES if counts[m] == best])
+            return guess, best / len(followers)
+    return None, 0.0
 
 
-model = load_model()
-
-st.title("SMS Spam Detector")
-message = st.text_area("Paste a text message", height=150)
-
-if st.button("Check message"):
-    if not message.strip():
-        st.warning("Please type a message first.")
+def play(move):
+    s = st.session_state
+    guess, confidence = predict(s.history)  # decided before seeing this move
+    ai = COUNTER[guess] if guess else random.choice(MOVES)
+    if move == ai:
+        result = "Draw"
+    elif BEATS[move] == ai:
+        result = "You win"
     else:
-        chance = model.predict_proba([message])[0][1]
-        if chance >= 0.5:
-            st.error(f"Spam ({chance:.0%} spam score)")
-        else:
-            st.success(f"Not spam ({chance:.0%} spam score)")
+        result = "AI wins"
+    s.score[result] += 1
+    s.history.append(move)
+    s.last = (move, ai, result, guess, confidence)
 
-        vectorizer, classifier = model[0], model[1]
-        row = vectorizer.transform([message])
-        scores = row.multiply(classifier.coef_[0]).toarray()[0]
-        names = vectorizer.get_feature_names_out()
-        top = [names[i] for i in scores.argsort()[::-1][:5] if scores[i] > 0]
-        if top:
-            st.write("Words that pushed towards spam:", ", ".join(top))
+
+def reset():
+    st.session_state.history = []
+    st.session_state.score = {"You win": 0, "AI wins": 0, "Draw": 0}
+    st.session_state.last = None
+
+
+if "history" not in st.session_state:
+    reset()
+
+st.title("🧠 Mind Reader AI")
+st.write("Play rock, paper, scissors. The AI learns your habits and tries to predict you.")
+
+for column, move in zip(st.columns(3), MOVES):
+    column.button(f"{ICONS[move]} {move}", on_click=play, args=(move,), use_container_width=True)
+
+if st.session_state.last:
+    move, ai, result, guess, confidence = st.session_state.last
+    message = f"You: {ICONS[move]}  AI: {ICONS[ai]}  **{result}**"
+    {"You win": st.success, "AI wins": st.error, "Draw": st.info}[result](message)
+    if guess:
+        st.caption(f"The AI expected {guess.lower()} ({confidence:.0%} sure).")
+    else:
+        st.caption("The AI is still learning, so it picked at random.")
+
+for column, (label, value) in zip(st.columns(3), st.session_state.score.items()):
+    column.metric(label, value)
+
+st.button("Start over", on_click=reset)
