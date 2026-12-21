@@ -51,15 +51,49 @@ header, [data-testid="stBottom"], [data-testid="stBottom"] > div { background: t
 .tape {
     text-align: center; font-weight: 900; letter-spacing: 4px; color: #111;
     background: repeating-linear-gradient(45deg, #ffd700, #ffd700 20px, #111 20px, #111 40px);
-    padding: 5px 0; border-radius: 6px; box-shadow: 0 0 24px #ffd70088; margin-bottom: 10px; font-size: 0.8rem;
+    padding: 6px 0; border-radius: 6px; box-shadow: 0 0 24px #ffd70088; margin-bottom: 12px; font-size: 0.85rem;
 }
+
+/* Prominent Case File card in main view */
+.case-file-card {
+    background: linear-gradient(135deg, rgba(45, 8, 12, 0.92), rgba(20, 4, 8, 0.95));
+    border: 2px solid #ff2a2a;
+    border-radius: 16px;
+    padding: 18px 24px;
+    margin: 8px 0 14px 0;
+    box-shadow: 0 0 26px rgba(255, 42, 42, 0.45), inset 0 0 18px rgba(255, 42, 42, 0.15);
+    animation: redShadePulse 3.2s ease-in-out infinite;
+}
+.case-file-label {
+    color: #ff9b9b;
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+}
+.case-file-title {
+    color: #ffffff;
+    font-size: 1.65rem;
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-shadow: 0 0 12px #ff4d4d;
+    margin-bottom: 6px;
+}
+.case-file-desc {
+    color: #ffe2e2;
+    font-size: 1.08rem;
+    font-weight: 600;
+    line-height: 1.45;
+}
+
 .suspect-card {
     background: rgba(255,255,255,0.04); border: 2px solid #ff2a2a; border-radius: 14px;
     padding: 10px 12px; text-align: center; backdrop-filter: blur(10px);
     animation: redShadePulse 3s ease-in-out infinite; margin-bottom: 6px;
 }
 .suspect-card.active-suspect {
-    background: rgba(255, 40, 40, 0.16); border-width: 2.5px; animation: redShadePulse 1.8s ease-in-out infinite;
+    background: rgba(255, 40, 40, 0.18); border-width: 2.5px; animation: redShadePulse 1.8s ease-in-out infinite;
 }
 .suspect-avatar {
     width: 82px; height: 82px; margin: 0 auto 6px auto; border-radius: 50%; overflow: hidden;
@@ -67,8 +101,8 @@ header, [data-testid="stBottom"], [data-testid="stBottom"] > div { background: t
     animation: avatarGlowPulse 2.6s ease-in-out infinite; background: #14080c;
 }
 .suspect-avatar svg { width: 100%; height: 100%; display: block; }
-.suspect-name { color: #fff; font-weight: 700; margin-top: 2px; font-size: 0.95rem; }
-.suspect-role { color: #ffb3b3; font-size: 0.72rem; letter-spacing: 1px; }
+.suspect-name { color: #fff; font-weight: 800; margin-top: 2px; font-size: 1rem; }
+.suspect-role { color: #ffb3b3; font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; }
 [data-testid="stChatMessage"] {
     background: rgba(255,255,255,0.06); border: 1px solid rgba(255,80,80,0.3);
     border-radius: 14px; backdrop-filter: blur(10px); margin-bottom: 8px; padding: 10px;
@@ -76,10 +110,10 @@ header, [data-testid="stBottom"], [data-testid="stBottom"] > div { background: t
 .stApp [data-testid="stChatMessage"] * { color: #f5f5ff; }
 .stButton > button {
     background: linear-gradient(135deg, #7a0000, #ff2a2a); color: #fff;
-    border: 1px solid #ff6b6b; border-radius: 10px; font-weight: 700; letter-spacing: 1px;
+    border: 1.5px solid #ff6b6b; border-radius: 10px; font-weight: 800; letter-spacing: 1px;
     box-shadow: 0 0 14px rgba(255,42,42,0.35);
 }
-.stButton > button:hover { transform: translateY(-2px); box-shadow: 0 0 22px rgba(255,82,82,0.85); border-color: #fff; }
+.stButton > button:hover { transform: translateY(-2px); box-shadow: 0 0 24px rgba(255,82,82,0.95); border-color: #fff; }
 [data-testid="stSidebar"] { background: rgba(15, 5, 8, 0.72); backdrop-filter: blur(14px); border-right: 1px solid rgba(255,60,60,0.25); }
 [data-testid="stSidebar"] * { color: #ffe5e5; }
 [data-testid="stChatInput"] { border-radius: 20px; box-shadow: 0 0 18px #ff2a2a66; background: rgba(255,255,255,0.08); }
@@ -94,14 +128,24 @@ header, [data-testid="stBottom"], [data-testid="stBottom"] > div { background: t
     color: #fff; font-weight: 800; letter-spacing: 2px;
 }
 .counter-pill {
-    display: inline-block; padding: 4px 14px; border-radius: 999px;
-    background: rgba(255,42,42,0.15); border: 1px solid #ff2a2a; color: #ffb3b3;
-    font-weight: 700; font-size: 0.85rem; box-shadow: 0 0 12px #ff2a2a55;
+    display: inline-block; padding: 7px 18px; border-radius: 999px;
+    background: rgba(255,42,42,0.22); border: 1.5px solid #ff2a2a; color: #ffd1d1;
+    font-weight: 800; font-size: 1.05rem; box-shadow: 0 0 16px #ff2a2a77;
     animation: redShadePulse 3s ease-in-out infinite;
 }
 .hint-box {
-    background: rgba(255, 215, 0, 0.08); border: 1px dashed #ffd700; border-radius: 12px;
-    padding: 10px 14px; color: #ffeaa7; margin: 8px 0; box-shadow: 0 0 16px rgba(255, 215, 0, 0.2);
+    background: rgba(255, 215, 0, 0.10); border: 1.5px dashed #ffd700; border-radius: 12px;
+    padding: 12px 16px; color: #fff0b3; font-size: 1.02rem; font-weight: 600;
+    margin: 8px 0; box-shadow: 0 0 16px rgba(255, 215, 0, 0.25);
+}
+
+/* Make the primary New Case button extra prominent */
+div[data-testid="stButton"] button[kind="primary"] {
+    background: linear-gradient(135deg, #ff1e1e, #ff7b00, #ff2a6d);
+    border: 2px solid #fff;
+    font-size: 1.05rem;
+    padding: 0.65rem 1.2rem;
+    box-shadow: 0 0 26px rgba(255, 42, 42, 0.85), 0 0 48px rgba(255, 123, 0, 0.45);
 }
 </style>
 <div class="tape">🚧 CRIME SCENE — DO NOT CROSS — INTERROGATION IN PROGRESS 🚧</div>
@@ -297,18 +341,27 @@ if "custom_question_limit" not in st.session_state:
 case = st.session_state.case
 suspects = case["suspects"]
 
-with st.sidebar:
-    st.markdown("### 🗂️ Case File")
-    st.markdown(f"**{case['title']}**")
-    st.caption(case["desc"])
-    st.markdown("---")
+# ---------- PROMINENT CASE FILE UNDER TITLE ----------
+st.markdown(f"""
+<div class="case-file-card">
+    <div class="case-file-label">🗂️ Active Case File</div>
+    <div class="case-file-title">{case['title']}</div>
+    <div class="case-file-desc">{case['desc']}</div>
+</div>
+""", unsafe_allow_html=True)
 
-    st.markdown("### ⚙️ Question Limit")
+# ---------- TOP CONTROL BAR: NEW CASE + QUESTION LIMIT ----------
+ctrl_left, ctrl_mid, ctrl_right = st.columns([1.1, 1.6, 1.3])
+with ctrl_left:
+    if st.button("🔄 NEW RANDOM CASE", type="primary", use_container_width=True):
+        make_case()
+        st.rerun()
+
+with ctrl_mid:
     use_custom = st.toggle("Use custom question limit", key="custom_limit_toggle")
-
     if use_custom:
         max_questions = st.slider(
-            "Number of questions allowed:",
+            "Questions allowed:",
             min_value=3, max_value=20,
             value=st.session_state.custom_question_limit,
             step=1,
@@ -316,18 +369,17 @@ with st.sidebar:
         st.session_state.custom_question_limit = max_questions
     else:
         max_questions = FIXED_QUESTIONS
-        st.caption(f"Fixed limit active: **{FIXED_QUESTIONS} questions**")
 
+with ctrl_right:
     remaining = max(0, max_questions - st.session_state.questions_used)
     st.markdown(
-        f'<span class="counter-pill">❓ Questions left: {remaining} / {max_questions}</span>',
+        f'<div style="padding-top:6px;"><span class="counter-pill">'
+        f'❓ Questions left: {remaining} / {max_questions}</span></div>',
         unsafe_allow_html=True,
     )
-    st.markdown("---")
-    if st.button("🔄 New Random Case", use_container_width=True):
-        make_case()
-        st.rerun()
-    st.caption("Every click generates a brand-new crime, suspects, and culprit.")
+    st.caption("Fixed 5-question mode" if not use_custom else f"Custom limit: {max_questions}")
+
+st.markdown("---")
 
 
 def build_suspect_system_prompt(suspect_name):
@@ -406,9 +458,6 @@ def generate_accused_defense(suspect_name):
 
 
 def generate_hint():
-    """
-    Vague, spoiler-free hints: never names the culprit, role, or unique quirk.
-    """
     vague_hints = [
         "💡 Detective Note: Don't trust the first alibi you hear — compare the timeline of every suspect.",
         "💡 Detective Note: Someone is repeating their story a little too smoothly. Press for small physical details.",
@@ -422,6 +471,7 @@ def generate_hint():
     return random.choice(vague_hints)
 
 
+# ---------- SUSPECT PLATES ----------
 cols = st.columns(len(suspects))
 for i, s in enumerate(suspects):
     with cols[i]:
@@ -432,89 +482,4 @@ for i, s in enumerate(suspects):
                 {s['avatar_svg']}
             </div>
             <div class="suspect-name">{s['name']}</div>
-            <div class="suspect-role">{s['role'].upper()}</div>
-        </div>
-        """, unsafe_allow_html=True)
-        if st.button(f"Talk to {s['name'].split()[0]}", key=f"sel_{s['name']}", use_container_width=True):
-            st.session_state.active_suspect = s["name"]
-            st.rerun()
-
-st.markdown("---")
-
-active = st.session_state.active_suspect
-suspect = next(s for s in suspects if s["name"] == active)
-st.markdown(f"#### 🎙️ Interrogating: {suspect['name']} — *{suspect['role']}* ({suspect['quirk']})")
-
-chat_box = st.container()
-with chat_box:
-    for turn in st.session_state.transcripts[active]:
-        st.chat_message(turn["role"]).write(turn["content"])
-    if not st.session_state.transcripts[active]:
-        st.caption("No questions yet. Ask something, request a hint, or accuse when ready.")
-
-left, mid, right = st.columns([3.6, 1, 1])
-with left:
-    prompt = st.chat_input(f"Ask {suspect['name']} a question...")
-with mid:
-    if st.button("💡 Hint", use_container_width=True, disabled=st.session_state.verdict is not None):
-        st.session_state.hint = generate_hint()
-        st.rerun()
-with right:
-    if st.button("⚖️ ACCUSE", use_container_width=True, disabled=st.session_state.verdict is not None):
-        st.session_state.verdict = "choosing"
-        st.rerun()
-
-if st.session_state.hint:
-    st.markdown(f'<div class="hint-box">{st.session_state.hint}</div>', unsafe_allow_html=True)
-
-if prompt and st.session_state.verdict is None:
-    if st.session_state.questions_used >= max_questions:
-        st.warning("No questions left — you must accuse someone.")
-    else:
-        st.session_state.questions_used += 1
-        history = st.session_state.transcripts[active]
-        history.append({"role": "user", "content": prompt})
-        try:
-            with st.chat_message("assistant"):
-                answer = st.write_stream(ask_suspect(active, history, prompt))
-            history.append({"role": "assistant", "content": answer})
-            st.rerun()
-        except requests.RequestException:
-            st.error(f"Model '{MODEL}' isn't ready yet. Run `ollama pull {MODEL}` in the container.")
-
-if st.session_state.verdict == "choosing":
-    st.markdown("#### ⚖️ Who is the culprit?")
-    acc_cols = st.columns(len(suspects))
-    for i, s in enumerate(suspects):
-        with acc_cols[i]:
-            if st.button(f"Accuse {s['name'].split()[0]}", key=f"acc_{s['name']}", use_container_width=True):
-                st.session_state.accused_name = s["name"]
-                with st.spinner(f"{s['name']} is defending themselves..."):
-                    st.session_state.accused_defense = generate_accused_defense(s["name"])
-                st.session_state.verdict = ("correct" if s["name"] == case["culprit"] else "wrong", s["name"])
-                st.rerun()
-    if st.button("↩️ Back to interrogation"):
-        st.session_state.verdict = None
-        st.rerun()
-
-if isinstance(st.session_state.verdict, tuple):
-    outcome, accused = st.session_state.verdict
-    if st.session_state.accused_defense:
-        st.chat_message("assistant").write(
-            f"**{accused} (under accusation):** \"{st.session_state.accused_defense}\""
-        )
-    if outcome == "correct":
-        st.markdown(
-            f'<div class="verdict-win">✅ CASE CLOSED — {accused} was the culprit. '
-            f'You cracked {case["title"]}.</div>',
-            unsafe_allow_html=True,
-        )
-    else:
-        st.markdown(
-            f'<div class="verdict-lose">❌ WRONG ACCUSATION — {accused} proved their innocence. '
-            f'The real culprit was {case["culprit"]} and walked free.</div>',
-            unsafe_allow_html=True,
-        )
-    if st.button("🔄 Generate New Case", use_container_width=True):
-        make_case()
-        st.rerun()
+            <div class="suspect-role">{s['role'].
