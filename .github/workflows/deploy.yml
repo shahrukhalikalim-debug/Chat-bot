@@ -7,9 +7,9 @@ on:
 
 env:
   AWS_REGION: ap-southeast-2
-  REPOSITORY: spam-detector
-  CLUSTER: spam-cluster
-  SERVICE: spam-service
+  REPOSITORY: chatbot
+  CLUSTER: chatbot-cluster
+  SERVICE: chatbot-service
 
 jobs:
   deploy:
