@@ -5,13 +5,50 @@ import requests
 import streamlit as st
 
 URL = "http://127.0.0.1:11434/api/chat"
-MODEL = "qwen2.5:1.5b"  # Fast on CPU. Change to "qwen2.5:0.5b" for max speed.
+MODEL = "qwen2.5:1.5b"
 
 st.set_page_config(page_title="Interrogation Room", page_icon="🚨", layout="wide")
 
-# ---------- NEON CRIME SCENE CSS ----------
+# ---------- NEON CRIME SCENE CSS (PULSATING MULTI-SHADE RED) ----------
 st.markdown("""
 <style>
+/* Animated multi-shade red border & glow */
+@keyframes redShadePulse {
+    0% {
+        border-color: #ff1e1e;
+        box-shadow: 0 0 10px rgba(255, 30, 30, 0.45), inset 0 0 8px rgba(255, 30, 30, 0.15);
+    }
+    25% {
+        border-color: #ff5252;
+        box-shadow: 0 0 22px rgba(255, 82, 82, 0.85), inset 0 0 14px rgba(255, 82, 82, 0.25);
+    }
+    50% {
+        border-color: #b30000;
+        box-shadow: 0 0 12px rgba(179, 0, 0, 0.65), inset 0 0 8px rgba(179, 0, 0, 0.2);
+    }
+    75% {
+        border-color: #ff3333;
+        box-shadow: 0 0 26px rgba(255, 51, 51, 0.95), inset 0 0 16px rgba(255, 51, 51, 0.3);
+    }
+    100% {
+        border-color: #ff1e1e;
+        box-shadow: 0 0 10px rgba(255, 30, 30, 0.45), inset 0 0 8px rgba(255, 30, 30, 0.15);
+    }
+}
+
+@keyframes topBarShade {
+    0%, 100% {
+        background: linear-gradient(90deg, transparent, #b30000, #ff2a2a, #b30000, transparent);
+        box-shadow: 0 0 25px #ff1e1e, 0 0 55px #b30000;
+        opacity: 0.65;
+    }
+    50% {
+        background: linear-gradient(90deg, transparent, #ff3333, #ff7b7b, #ff3333, transparent);
+        box-shadow: 0 0 40px #ff5252, 0 0 80px #ff2a2a;
+        opacity: 1;
+    }
+}
+
 .stApp {
     background:
         radial-gradient(circle at 50% 0%, #2a0a0a 0%, #0a0a0f 60%),
@@ -23,14 +60,8 @@ st.markdown("""
     position: fixed;
     top: 0; left: 0; right: 0;
     height: 4px;
-    background: linear-gradient(90deg, transparent, #ff2a2a, #ff6b6b, #ff2a2a, transparent);
-    box-shadow: 0 0 30px #ff2a2a, 0 0 60px #ff2a2a;
-    animation: alertPulse 2s ease-in-out infinite;
+    animation: topBarShade 2.4s ease-in-out infinite;
     z-index: 999;
-}
-@keyframes alertPulse {
-    0%, 100% { opacity: 0.5; }
-    50%      { opacity: 1; }
 }
 .stApp::after {
     content: '';
@@ -49,7 +80,7 @@ header, [data-testid="stBottom"], [data-testid="stBottom"] > div {
 .stApp h1 {
     color: #fff;
     text-align: center;
-    text-shadow: 0 0 10px #ff2a2a, 0 0 30px #ff2a2a, 0 0 60px #ff6b6b;
+    text-shadow: 0 0 10px #ff2a2a, 0 0 30px #b30000, 0 0 60px #ff6b6b;
     letter-spacing: 3px;
     font-weight: 800;
     margin-bottom: 4px;
@@ -66,22 +97,30 @@ header, [data-testid="stBottom"], [data-testid="stBottom"] > div {
     margin-bottom: 10px;
     font-size: 0.8rem;
 }
+
+/* Suspect plates with pulsating multi-shade red border */
 .suspect-card {
     background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(255,80,80,0.35);
+    border: 2px solid #ff2a2a;
     border-radius: 14px;
     padding: 12px;
     text-align: center;
     backdrop-filter: blur(10px);
-    box-shadow: 0 0 16px rgba(255,42,42,0.15);
+    animation: redShadePulse 3s ease-in-out infinite;
     margin-bottom: 6px;
+}
+.suspect-card.active-suspect {
+    background: rgba(255, 40, 40, 0.14);
+    border-width: 2.5px;
+    animation: redShadePulse 1.8s ease-in-out infinite;
 }
 .suspect-emoji { font-size: 2rem; }
 .suspect-name { color: #fff; font-weight: 700; margin-top: 2px; font-size: 1rem; }
 .suspect-role { color: #ffb3b3; font-size: 0.75rem; letter-spacing: 1px; }
+
 [data-testid="stChatMessage"] {
     background: rgba(255,255,255,0.06);
-    border: 1px solid rgba(255,80,80,0.25);
+    border: 1px solid rgba(255,80,80,0.3);
     border-radius: 14px;
     backdrop-filter: blur(10px);
     margin-bottom: 8px;
@@ -89,7 +128,7 @@ header, [data-testid="stBottom"], [data-testid="stBottom"] > div {
 }
 .stApp [data-testid="stChatMessage"] * { color: #f5f5ff; }
 .stButton > button {
-    background: linear-gradient(135deg, #8b0000, #ff2a2a);
+    background: linear-gradient(135deg, #7a0000, #ff2a2a);
     color: #fff;
     border: 1px solid #ff6b6b;
     border-radius: 10px;
@@ -99,11 +138,11 @@ header, [data-testid="stBottom"], [data-testid="stBottom"] > div {
 }
 .stButton > button:hover {
     transform: translateY(-2px);
-    box-shadow: 0 0 22px rgba(255,42,42,0.75);
+    box-shadow: 0 0 22px rgba(255,82,82,0.85);
     border-color: #fff;
 }
 [data-testid="stSidebar"] {
-    background: rgba(15, 5, 8, 0.7);
+    background: rgba(15, 5, 8, 0.72);
     backdrop-filter: blur(14px);
     border-right: 1px solid rgba(255,60,60,0.25);
 }
@@ -145,6 +184,7 @@ header, [data-testid="stBottom"], [data-testid="stBottom"] > div {
     font-weight: 700;
     font-size: 0.85rem;
     box-shadow: 0 0 12px #ff2a2a55;
+    animation: redShadePulse 3s ease-in-out infinite;
 }
 </style>
 <div class="tape">🚧 CRIME SCENE — DO NOT CROSS — INTERROGATION IN PROGRESS 🚧</div>
@@ -183,7 +223,7 @@ ITEMS = [
     ("a missing witness's diary", "was found torn in the archive room"),
 ]
 
-MAX_QUESTIONS = 5
+FIXED_QUESTIONS = 5
 
 
 def make_case():
@@ -223,6 +263,10 @@ def make_case():
 
 if "case" not in st.session_state:
     make_case()
+if "custom_limit_toggle" not in st.session_state:
+    st.session_state.custom_limit_toggle = False
+if "custom_question_limit" not in st.session_state:
+    st.session_state.custom_question_limit = FIXED_QUESTIONS
 
 case = st.session_state.case
 
@@ -232,9 +276,28 @@ with st.sidebar:
     st.markdown(f"**{case['title']}**")
     st.caption(case["desc"])
     st.markdown("---")
+
+    # Toggle for Fixed vs Custom question limit
+    st.markdown("### ⚙️ Question Limit")
+    use_custom = st.toggle("Use custom question limit", key="custom_limit_toggle")
+
+    if use_custom:
+        max_questions = st.slider(
+            "Number of questions allowed:",
+            min_value=3,
+            max_value=20,
+            value=st.session_state.custom_question_limit,
+            step=1,
+        )
+        st.session_state.custom_question_limit = max_questions
+    else:
+        max_questions = FIXED_QUESTIONS
+        st.caption(f"Fixed limit active: **{FIXED_QUESTIONS} questions**")
+
+    remaining = max(0, max_questions - st.session_state.questions_used)
     st.markdown(
         f'<span class="counter-pill">❓ Questions left: '
-        f'{MAX_QUESTIONS - st.session_state.questions_used} / {MAX_QUESTIONS}</span>',
+        f'{remaining} / {max_questions}</span>',
         unsafe_allow_html=True,
     )
     st.markdown("---")
@@ -243,14 +306,14 @@ with st.sidebar:
         st.rerun()
     st.caption("Every click generates a brand-new crime, suspects, and culprit.")
 
-# ---------- SUSPECT CARDS (COMPACT) ----------
+# ---------- SUSPECT PLATES ----------
 suspects = case["suspects"]
 cols = st.columns(len(suspects))
 for i, s in enumerate(suspects):
     with cols[i]:
-        active_border = "border-color:#ff2a2a; box-shadow:0 0 22px #ff2a2a88;" if s["name"] == st.session_state.active_suspect else ""
+        active_cls = "active-suspect" if s["name"] == st.session_state.active_suspect else ""
         st.markdown(f"""
-        <div class="suspect-card" style="{active_border}">
+        <div class="suspect-card {active_cls}">
             <div class="suspect-emoji">{s['emoji']}</div>
             <div class="suspect-name">{s['name']}</div>
             <div class="suspect-role">{s['role'].upper()}</div>
@@ -262,7 +325,8 @@ for i, s in enumerate(suspects):
 
 st.markdown("---")
 
-# ---------- LLM CALL (FAST STREAMING) ----------
+
+# ---------- LLM CALL ----------
 def ask_suspect(suspect_name, history, question):
     suspect = next(s for s in suspects if s["name"] == suspect_name)
     is_culprit = suspect_name == case["culprit"]
@@ -300,7 +364,7 @@ def ask_suspect(suspect_name, history, question):
                 yield json.loads(line).get("message", {}).get("content", "")
 
 
-# ---------- INTERROGATION PANEL (HIGHER UP, COMPACT) ----------
+# ---------- INTERROGATION PANEL ----------
 active = st.session_state.active_suspect
 suspect = next(s for s in suspects if s["name"] == active)
 st.markdown(f"#### 🎙️ Interrogating: {suspect['emoji']} {suspect['name']} — *{suspect['role']}* ({suspect['quirk']})")
@@ -312,7 +376,6 @@ with chat_box:
     if not st.session_state.transcripts[active]:
         st.caption("No questions yet. Ask something or accuse when ready.")
 
-# Put input and accuse side-by-side right above the fold
 left, right = st.columns([4, 1])
 with left:
     prompt = st.chat_input(f"Ask {suspect['name']} a question...")
@@ -322,7 +385,7 @@ with right:
         st.rerun()
 
 if prompt and st.session_state.verdict is None:
-    if st.session_state.questions_used >= MAX_QUESTIONS:
+    if st.session_state.questions_used >= max_questions:
         st.warning("No questions left — you must accuse someone.")
     else:
         st.session_state.questions_used += 1
