@@ -7,7 +7,11 @@ COPY --from=ollama /usr/bin/ollama /usr/bin/ollama
 COPY --from=ollama /usr/lib/ollama /usr/lib/ollama
 ENV OLLAMA_MODELS=/models OLLAMA_KEEP_ALIVE=-1
 # Download the model while building, so the app starts with it
-RUN ollama serve & sleep 5 && ollama pull qwen2.5:0.5b
+RUN ollama serve & \
+    OLLAMA_PID=$! && \
+    until ollama list >/dev/null 2>&1; do sleep 1; done && \
+    ollama pull qwen2.5:3b && \
+    kill $OLLAMA_PID
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
