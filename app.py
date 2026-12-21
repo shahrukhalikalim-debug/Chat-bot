@@ -1,4 +1,6 @@
 import json
+import random
+import re
 
 import requests
 import streamlit as st
@@ -6,206 +8,379 @@ import streamlit as st
 URL = "http://127.0.0.1:11434/api/chat"
 MODEL = "qwen2.5:3b"
 
-st.set_page_config(page_title="Galaxy AI Chatbot", page_icon="🌌", layout="wide")
+st.set_page_config(page_title="Interrogation Room", page_icon="🚨", layout="wide")
 
-# ---------- GALAXY / STARFIELD CSS ----------
+# ---------- NEON CRIME SCENE CSS ----------
 st.markdown("""
 <style>
-/* Deep space background */
+/* Dark interrogation room */
 .stApp {
     background:
-        radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%),
-        radial-gradient(circle at 20% 50%, #041E42 0%, transparent 55%),
-        radial-gradient(circle at 80% 20%, #1565C0 0%, transparent 55%),
-        radial-gradient(circle at 50% 90%, #6a1b6e 0%, transparent 60%);
+        radial-gradient(circle at 50% 0%, #2a0a0a 0%, #0a0a0f 60%),
+        linear-gradient(180deg, #12060a 0%, #050508 100%);
     background-attachment: fixed;
 }
 
-/* Twinkling star layer */
+/* Pulsing red emergency glow at top */
 .stApp::before {
     content: '';
     position: fixed;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, transparent, #ff2a2a, #ff6b6b, #ff2a2a, transparent);
+    box-shadow: 0 0 30px #ff2a2a, 0 0 60px #ff2a2a;
+    animation: alertPulse 2s ease-in-out infinite;
+    z-index: 999;
+}
+@keyframes alertPulse {
+    0%, 100% { opacity: 0.5; }
+    50%      { opacity: 1; }
+}
+
+/* Subtle scanline / evidence grid floor */
+.stApp::after {
+    content: '';
+    position: fixed;
+    inset: 0;
     background-image:
-        radial-gradient(2px 2px at 20px 30px, #fff, transparent),
-        radial-gradient(2px 2px at 40px 70px, rgba(255,255,255,0.8), transparent),
-        radial-gradient(1px 1px at 90px 40px, #fff, transparent),
-        radial-gradient(1px 1px at 130px 80px, rgba(255,255,255,0.7), transparent),
-        radial-gradient(2px 2px at 160px 120px, #fff, transparent);
-    background-repeat: repeat;
-    background-size: 250px 150px;
-    animation: starDrift 60s linear infinite, twinkle 6s ease-in-out infinite;
+        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 40px 40px;
     pointer-events: none;
     z-index: 0;
 }
 
-@keyframes starDrift {
-    from { background-position: 0 0; }
-    to   { background-position: 0 -300px; }
-}
-
-@keyframes twinkle {
-    0%, 100% { opacity: 1; }
-    50%      { opacity: 0.75; }
-}
-
-/* Shooting star */
-.shooting-star {
-    position: fixed;
-    top: 10%;
-    left: -100px;
-    width: 3px;
-    height: 70px;
-    background: linear-gradient(45deg, #fff, transparent);
-    border-radius: 50%;
-    filter: drop-shadow(0 0 6px #fff);
-    animation: shoot 3s ease-in forwards;
-    pointer-events: none;
-    z-index: 1;
-}
-.shooting-star:nth-child(2) {
-    top: 35%;
-    animation-delay: 4s;
-    animation-duration: 2.5s;
-}
-
-@keyframes shoot {
-    0%   { transform: translate(0, 0) rotate(45deg); opacity: 1; }
-    100% { transform: translate(120vw, -40vh) rotate(45deg); opacity: 0; }
-}
-
-/* Transparent header and bottom bar */
 header, [data-testid="stBottom"], [data-testid="stBottom"] > div {
     background: transparent !important;
 }
 
-/* Title */
+/* Title with neon glow */
 .stApp h1 {
     color: #fff;
     text-align: center;
-    text-shadow: 0 0 24px #7df9ff, 0 0 48px #4a00e0;
-    letter-spacing: 2px;
+    text-shadow: 0 0 10px #ff2a2a, 0 0 30px #ff2a2a, 0 0 60px #ff6b6b;
+    letter-spacing: 3px;
+    font-weight: 800;
 }
 
-/* Chat bubbles */
+/* Crime tape banner */
+.tape {
+    text-align: center;
+    font-weight: 900;
+    letter-spacing: 4px;
+    color: #111;
+    background: repeating-linear-gradient(
+        45deg,
+        #ffd700, #ffd700 20px,
+        #111 20px, #111 40px
+    );
+    padding: 6px 0;
+    border-radius: 6px;
+    box-shadow: 0 0 24px #ffd70088;
+    margin-bottom: 14px;
+    font-size: 0.85rem;
+}
+
+/* Suspect cards */
+.suspect-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,80,80,0.35);
+    border-radius: 16px;
+    padding: 16px;
+    text-align: center;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 0 18px rgba(255,42,42,0.15);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    margin-bottom: 10px;
+}
+.suspect-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 26px rgba(255,42,42,0.45);
+}
+.suspect-emoji { font-size: 2.4rem; }
+.suspect-name { color: #fff; font-weight: 700; margin-top: 4px; }
+.suspect-role { color: #ffb3b3; font-size: 0.8rem; letter-spacing: 1px; }
+
+/* Chat / transcript bubbles */
 [data-testid="stChatMessage"] {
-    background: rgba(255,255,255,0.10);
-    border: 1px solid rgba(255,255,255,0.22);
-    border-radius: 18px;
-    backdrop-filter: blur(12px);
-    box-shadow: 0 4px 24px rgba(0,0,0,0.35);
-    margin-bottom: 12px;
-    padding: 14px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,80,80,0.25);
+    border-radius: 16px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 0 16px rgba(255,42,42,0.12);
+    margin-bottom: 10px;
+    padding: 12px;
     position: relative;
     z-index: 2;
 }
-
-[data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]) {
-    background: rgba(100,181,246,0.18);
-    border-color: rgba(100,181,246,0.45);
-}
-
-[data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-assistant"]) {
-    background: rgba(180,120,255,0.16);
-    border-color: rgba(180,120,255,0.45);
-}
-
 .stApp [data-testid="stChatMessage"] * { color: #f5f5ff; }
 
-/* Chat input */
-[data-testid="stChatInput"] {
-    border-radius: 24px;
-    box-shadow: 0 0 24px #7df9ff66;
-    background: rgba(255,255,255,0.08);
+/* Buttons */
+.stButton > button {
+    background: linear-gradient(135deg, #8b0000, #ff2a2a);
+    color: #fff;
+    border: 1px solid #ff6b6b;
+    border-radius: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    box-shadow: 0 0 16px rgba(255,42,42,0.35);
+    transition: all 0.15s ease;
+}
+.stButton > button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 26px rgba(255,42,42,0.75);
+    border-color: #fff;
 }
 
 /* Sidebar */
 [data-testid="stSidebar"] {
-    background: rgba(10, 10, 30, 0.55);
+    background: rgba(15, 5, 8, 0.7);
     backdrop-filter: blur(14px);
-    border-right: 1px solid rgba(255,255,255,0.12);
+    border-right: 1px solid rgba(255,60,60,0.25);
 }
-[data-testid="stSidebar"] * { color: #e8e8ff; }
+[data-testid="stSidebar"] * { color: #ffe5e5; }
 
-[data-testid="stSidebar"] button {
-    background: linear-gradient(135deg, #4a00e0, #8e2de2);
-    color: #fff;
-    border: none;
-    border-radius: 14px;
-    padding: 10px;
-    font-weight: 600;
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+/* Chat input */
+[data-testid="stChatInput"] {
+    border-radius: 24px;
+    box-shadow: 0 0 22px #ff2a2a66;
+    background: rgba(255,255,255,0.06);
 }
-[data-testid="stSidebar"] button:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 0 18px #7df9ffaa;
+
+/* Verdict banner */
+.verdict-win {
+    background: linear-gradient(135deg, #0b3d2e, #0f9b6c);
+    border: 2px solid #2eff9e;
+    box-shadow: 0 0 30px #2eff9e88;
+    border-radius: 16px;
+    padding: 20px;
+    text-align: center;
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+.verdict-lose {
+    background: linear-gradient(135deg, #3d0b0b, #9b0f0f);
+    border: 2px solid #ff2a2a;
+    box-shadow: 0 0 30px #ff2a2a88;
+    border-radius: 16px;
+    padding: 20px;
+    text-align: center;
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+/* Question counter pill */
+.counter-pill {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 999px;
+    background: rgba(255,42,42,0.15);
+    border: 1px solid #ff2a2a;
+    color: #ffb3b3;
+    font-weight: 700;
+    font-size: 0.85rem;
+    box-shadow: 0 0 12px #ff2a2a55;
+}
+
+/* Evidence card */
+.evidence-card {
+    background: rgba(255,215,0,0.06);
+    border: 1px dashed rgba(255,215,0,0.45);
+    border-radius: 12px;
+    padding: 10px 14px;
+    color: #ffe9a8;
+    font-size: 0.85rem;
+    margin-bottom: 8px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .stApp::before, .shooting-star { animation: none; }
+    .stApp::before { animation: none; }
 }
 </style>
 
-<div class="shooting-star"></div>
-<div class="shooting-star"></div>
+<div class="tape">🚧 CRIME SCENE — DO NOT CROSS — INTERROGATION IN PROGRESS 🚧</div>
 """, unsafe_allow_html=True)
 
-st.title("🌌 Galaxy AI Chatbot")
+st.title("🚨 AI Interrogation Room")
 
-# ---------- STATE ----------
-if "messages" not in st.session_state:
-    st.session_state.messages = []
+# ---------- CASE DATA ----------
+SUSPECT_POOL = [
+    {"name": "Viktor Kane", "emoji": "🕴️", "role": "Nightclub Owner"},
+    {"name": "Maya Chen", "emoji": "👩‍💼", "role": "Art Dealer"},
+    {"name": "Dmitri Volkov", "emoji": "🧔", "role": "Security Chief"},
+    {"name": "Elena Frost", "emoji": "👩‍🔬", "role": "Forensic Analyst"},
+    {"name": "Marcus Reed", "emoji": "🕵️", "role": "Private Investigator"},
+    {"name": "Sofia Alvarez", "emoji": "👩‍🎤", "role": "Jazz Singer"},
+]
+
+CRIMES = [
+    ("The Vanishing Diamond", "a 12-carat diamond disappeared from a locked vault at the gala"),
+    ("The Poisoned Espresso", "the museum director collapsed after drinking an espresso in his office"),
+    ("The Midnight Heist", "a priceless painting was cut from its frame during a blackout"),
+    ("The Cipher Murmur", "a whistleblower vanished after sending a cryptic final message"),
+]
+
+MAX_QUESTIONS = 5
+
+
+def new_case():
+    crime_title, crime_desc = random.choice(CRIMES)
+    suspects = random.sample(SUSPECT_POOL, 3)
+    culprit = random.choice(suspects)["name"]
+    st.session_state.case = {
+        "title": crime_title,
+        "desc": crime_desc,
+        "suspects": suspects,
+        "culprit": culprit,
+    }
+    st.session_state.transcripts = {s["name"]: [] for s in suspects}
+    st.session_state.questions_used = 0
+    st.session_state.active_suspect = suspects[0]["name"]
+    st.session_state.verdict = None
+    st.session_state.evidence = []
+
+
+if "case" not in st.session_state:
+    new_case()
+
+case = st.session_state.case
 
 # ---------- SIDEBAR ----------
 with st.sidebar:
-    st.markdown("### ⚙️ Controls")
-    if st.button("🆕 New chat", use_container_width=True):
-        st.session_state.messages = []
-        st.rerun()
+    st.markdown("### 🗂️ Case File")
+    st.markdown(f"**{case['title']}**")
+    st.caption(case["desc"])
     st.markdown("---")
-    st.caption(f"Model: **{MODEL}**")
-    st.caption(f"Messages: {len(st.session_state.messages)}")
+    st.markdown(
+        f'<span class="counter-pill">❓ Questions left: '
+        f'{MAX_QUESTIONS - st.session_state.questions_used} / {MAX_QUESTIONS}</span>',
+        unsafe_allow_html=True,
+    )
+    st.markdown("---")
+    if st.button("🔄 New Case", use_container_width=True):
+        new_case()
+        st.rerun()
+    st.caption("Ask 5 questions total, then accuse a suspect.")
 
-# ---------- RENDER HISTORY ----------
-for message in st.session_state.messages:
-    st.chat_message(message["role"]).write(message["content"])
+# ---------- SUSPECT CARDS ----------
+cols = st.columns(3)
+for i, s in enumerate(case["suspects"]):
+    with cols[i]:
+        st.markdown(f"""
+        <div class="suspect-card">
+            <div class="suspect-emoji">{s['emoji']}</div>
+            <div class="suspect-name">{s['name']}</div>
+            <div class="suspect-role">{s['role'].upper()}</div>
+        </div>
+        """, unsafe_allow_html=True)
+        if st.button(f"Interrogate {s['name'].split()[0]}", key=f"sel_{s['name']}", use_container_width=True):
+            st.session_state.active_suspect = s["name"]
+            st.rerun()
 
+st.markdown("---")
 
-# ---------- STREAM ----------
-def reply():
+# ---------- LLM CALL ----------
+def ask_suspect(suspect_name, history, question):
+    suspect = next(s for s in case["suspects"] if s["name"] == suspect_name)
+    is_culprit = suspect_name == case["culprit"]
+
+    if is_culprit:
+        truth = (
+            f"You ARE the culprit. You committed the crime: {case['desc']}. "
+            "You are lying to avoid being caught. Deny everything, but if pressed "
+            "hard on a specific detail, give a nervous half-truth that accidentally "
+            "contradicts something you said earlier. Never confess directly."
+        )
+    else:
+        truth = (
+            f"You are INNOCENT. You did not commit the crime: {case['desc']}. "
+            "Tell the truth as you know it. You may be nervous but you have nothing "
+            "to hide. You can speculate about who might have done it."
+        )
+
     system = {
         "role": "system",
         "content": (
-            "You are a helpful, knowledgeable assistant. "
-            "Give clear, accurate answers. Keep them reasonably short unless "
-            "the user asks for detail."
+            f"You are {suspect['name']}, the {suspect['role']}, being interrogated "
+            f"about '{case['title']}'. {truth} "
+            "Stay in character. Reply in 1–3 short sentences, tense and defensive. "
+            "Do not narrate actions, just speak."
         ),
     }
-    body = {
-        "model": MODEL,
-        "messages": [system] + st.session_state.messages[-10:],
-        "stream": True,
-    }
-    with requests.post(URL, json=body, stream=True, timeout=300) as response:
-        response.raise_for_status()
-        for line in response.iter_lines():
-            if line:
-                yield json.loads(line).get("message", {}).get("content", "")
+    messages = [system] + history[-6:] + [{"role": "user", "content": question}]
+    body = {"model": MODEL, "messages": messages, "stream": False}
+    resp = requests.post(URL, json=body, timeout=120)
+    resp.raise_for_status()
+    return resp.json().get("message", {}).get("content", "...").strip()
 
 
-# ---------- INPUT ----------
-if prompt := st.chat_input("Ask me anything about the universe..."):
-    st.session_state.messages.append({"role": "user", "content": prompt})
-    st.chat_message("user").write(prompt)
+# ---------- TRANSCRIPT PANEL ----------
+active = st.session_state.active_suspect
+suspect = next(s for s in case["suspects"] if s["name"] == active)
+st.markdown(f"### 🎙️ Interrogating: {suspect['emoji']} {suspect['name']} — *{suspect['role']}*")
 
-    with st.chat_message("assistant"):
+chat_box = st.container(height=320)
+with chat_box:
+    for turn in st.session_state.transcripts[active]:
+        st.chat_message(turn["role"]).write(turn["content"])
+    if not st.session_state.transcripts[active]:
+        st.caption("No questions yet. Choose a question below or type your own.")
+
+# ---------- QUESTION INPUT ----------
+left, right = st.columns([3, 1])
+with left:
+    prompt = st.chat_input(f"Ask {suspect['name']} a question...")
+with right:
+    st.markdown("<br>", unsafe_allow_html=True)
+    if st.button("⚖️ ACCUSE", use_container_width=True, disabled=st.session_state.verdict is not None):
+        st.session_state.verdict = "choosing"
+        st.rerun()
+
+if prompt and st.session_state.verdict is None:
+    if st.session_state.questions_used >= MAX_QUESTIONS:
+        st.warning("No questions left — you must accuse someone.")
+    else:
+        st.session_state.questions_used += 1
+        history = st.session_state.transcripts[active]
+        history.append({"role": "user", "content": prompt})
         try:
-            answer = st.write_stream(reply())
-            st.session_state.messages.append({"role": "assistant", "content": answer})
+            with st.spinner("Suspect is sweating..."):
+                answer = ask_suspect(active, history, prompt)
         except requests.RequestException:
-            st.session_state.messages.pop()
-            st.error(
-                f"Model '{MODEL}' isn't ready yet. Run `ollama pull {MODEL}` "
-                "inside the container, wait a minute, and try again."
-            )
+            st.error(f"Model '{MODEL}' isn't ready yet. Run `ollama pull {MODEL}` in the container.")
+        else:
+            history.append({"role": "assistant", "content": answer})
+            st.rerun()
+
+# ---------- ACCUSATION FLOW ----------
+if st.session_state.verdict == "choosing":
+    st.markdown("### ⚖️ Who is the culprit?")
+    c1, c2, c3 = st.columns(3)
+    for i, s in enumerate(case["suspects"]):
+        with [c1, c2, c3][i]:
+            if st.button(f"Accuse {s['name'].split()[0]}", key=f"acc_{s['name']}", use_container_width=True):
+                st.session_state.verdict = ("correct" if s["name"] == case["culprit"] else "wrong", s["name"])
+                st.rerun()
+    if st.button("↩️ Back to interrogation"):
+        st.session_state.verdict = None
+        st.rerun()
+
+if isinstance(st.session_state.verdict, tuple):
+    outcome, accused = st.session_state.verdict
+    if outcome == "correct":
+        st.markdown(
+            f'<div class="verdict-win">✅ CASE CLOSED — {accused} was the culprit. '
+            f'You nailed the {case["title"]}.</div>',
+            unsafe_allow_html=True,
+        )
+    else:
+        st.markdown(
+            f'<div class="verdict-lose">❌ WRONG ACCUSATION — {accused} was innocent. '
+            f'The real culprit was {case["culprit"]} and walked free.</div>',
+            unsafe_allow_html=True,
+        )
+    if st.button("🔄 Play a new case", use_container_width=True):
+        new_case()
+        st.rerun()
