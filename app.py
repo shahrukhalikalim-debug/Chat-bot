@@ -9,216 +9,99 @@ MODEL = "qwen2.5:1.5b"
 
 st.set_page_config(page_title="Interrogation Room", page_icon="🚨", layout="wide")
 
-# ---------- NEON CRIME SCENE CSS + MULTI-COLOR AVATAR GLOW ----------
 st.markdown("""
 <style>
 @keyframes redShadePulse {
-    0% {
-        border-color: #ff1e1e;
-        box-shadow: 0 0 10px rgba(255, 30, 30, 0.45), inset 0 0 8px rgba(255, 30, 30, 0.15);
-    }
-    25% {
-        border-color: #ff5252;
-        box-shadow: 0 0 22px rgba(255, 82, 82, 0.85), inset 0 0 14px rgba(255, 82, 82, 0.25);
-    }
-    50% {
-        border-color: #b30000;
-        box-shadow: 0 0 12px rgba(179, 0, 0, 0.65), inset 0 0 8px rgba(179, 0, 0, 0.2);
-    }
-    75% {
-        border-color: #ff3333;
-        box-shadow: 0 0 26px rgba(255, 51, 51, 0.95), inset 0 0 16px rgba(255, 51, 51, 0.3);
-    }
-    100% {
-        border-color: #ff1e1e;
-        box-shadow: 0 0 10px rgba(255, 30, 30, 0.45), inset 0 0 8px rgba(255, 30, 30, 0.15);
-    }
+    0% { border-color: #ff1e1e; box-shadow: 0 0 10px rgba(255,30,30,0.45), inset 0 0 8px rgba(255,30,30,0.15); }
+    25% { border-color: #ff5252; box-shadow: 0 0 22px rgba(255,82,82,0.85), inset 0 0 14px rgba(255,82,82,0.25); }
+    50% { border-color: #b30000; box-shadow: 0 0 12px rgba(179,0,0,0.65), inset 0 0 8px rgba(179,0,0,0.2); }
+    75% { border-color: #ff3333; box-shadow: 0 0 26px rgba(255,51,51,0.95), inset 0 0 16px rgba(255,51,51,0.3); }
+    100% { border-color: #ff1e1e; box-shadow: 0 0 10px rgba(255,30,30,0.45), inset 0 0 8px rgba(255,30,30,0.15); }
 }
 
 @keyframes avatarGlowPulse {
-    0%, 100% {
-        box-shadow: 0 0 12px var(--glow-a), 0 0 24px var(--glow-b);
-        border-color: var(--glow-a);
-    }
-    50% {
-        box-shadow: 0 0 22px var(--glow-b), 0 0 44px var(--glow-a);
-        border-color: var(--glow-b);
-    }
+    0%, 100% { box-shadow: 0 0 12px var(--glow-a), 0 0 24px var(--glow-b); border-color: var(--glow-a); }
+    50% { box-shadow: 0 0 22px var(--glow-b), 0 0 44px var(--glow-a); border-color: var(--glow-b); }
 }
 
 @keyframes topBarShade {
-    0%, 100% {
-        background: linear-gradient(90deg, transparent, #b30000, #ff2a2a, #b30000, transparent);
-        box-shadow: 0 0 25px #ff1e1e, 0 0 55px #b30000;
-        opacity: 0.65;
-    }
-    50% {
-        background: linear-gradient(90deg, transparent, #ff3333, #ff7b7b, #ff3333, transparent);
-        box-shadow: 0 0 40px #ff5252, 0 0 80px #ff2a2a;
-        opacity: 1;
-    }
+    0%, 100% { background: linear-gradient(90deg, transparent, #b30000, #ff2a2a, #b30000, transparent); box-shadow: 0 0 25px #ff1e1e, 0 0 55px #b30000; opacity: 0.65; }
+    50% { background: linear-gradient(90deg, transparent, #ff3333, #ff7b7b, #ff3333, transparent); box-shadow: 0 0 40px #ff5252, 0 0 80px #ff2a2a; opacity: 1; }
 }
 
 .stApp {
-    background:
-        radial-gradient(circle at 50% 0%, #2a0a0a 0%, #0a0a0f 60%),
-        linear-gradient(180deg, #12060a 0%, #050508 100%);
+    background: radial-gradient(circle at 50% 0%, #2a0a0a 0%, #0a0a0f 60%), linear-gradient(180deg, #12060a 0%, #050508 100%);
     background-attachment: fixed;
 }
 .stApp::before {
-    content: '';
-    position: fixed;
-    top: 0; left: 0; right: 0;
-    height: 4px;
-    animation: topBarShade 2.4s ease-in-out infinite;
-    z-index: 999;
+    content: ''; position: fixed; top: 0; left: 0; right: 0; height: 4px;
+    animation: topBarShade 2.4s ease-in-out infinite; z-index: 999;
 }
 .stApp::after {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background-image:
-        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
-    background-size: 40px 40px;
-    pointer-events: none;
-    z-index: 0;
+    content: ''; position: fixed; inset: 0;
+    background-image: linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 40px 40px; pointer-events: none; z-index: 0;
 }
-header, [data-testid="stBottom"], [data-testid="stBottom"] > div {
-    background: transparent !important;
-}
+header, [data-testid="stBottom"], [data-testid="stBottom"] > div { background: transparent !important; }
 .stApp h1 {
-    color: #fff;
-    text-align: center;
+    color: #fff; text-align: center;
     text-shadow: 0 0 10px #ff2a2a, 0 0 30px #b30000, 0 0 60px #ff6b6b;
-    letter-spacing: 3px;
-    font-weight: 800;
-    margin-bottom: 4px;
+    letter-spacing: 3px; font-weight: 800; margin-bottom: 4px;
 }
 .tape {
-    text-align: center;
-    font-weight: 900;
-    letter-spacing: 4px;
-    color: #111;
+    text-align: center; font-weight: 900; letter-spacing: 4px; color: #111;
     background: repeating-linear-gradient(45deg, #ffd700, #ffd700 20px, #111 20px, #111 40px);
-    padding: 5px 0;
-    border-radius: 6px;
-    box-shadow: 0 0 24px #ffd70088;
-    margin-bottom: 10px;
-    font-size: 0.8rem;
+    padding: 5px 0; border-radius: 6px; box-shadow: 0 0 24px #ffd70088; margin-bottom: 10px; font-size: 0.8rem;
 }
-
 .suspect-card {
-    background: rgba(255,255,255,0.04);
-    border: 2px solid #ff2a2a;
-    border-radius: 14px;
-    padding: 10px 12px;
-    text-align: center;
-    backdrop-filter: blur(10px);
-    animation: redShadePulse 3s ease-in-out infinite;
-    margin-bottom: 6px;
+    background: rgba(255,255,255,0.04); border: 2px solid #ff2a2a; border-radius: 14px;
+    padding: 10px 12px; text-align: center; backdrop-filter: blur(10px);
+    animation: redShadePulse 3s ease-in-out infinite; margin-bottom: 6px;
 }
 .suspect-card.active-suspect {
-    background: rgba(255, 40, 40, 0.16);
-    border-width: 2.5px;
-    animation: redShadePulse 1.8s ease-in-out infinite;
+    background: rgba(255, 40, 40, 0.16); border-width: 2.5px; animation: redShadePulse 1.8s ease-in-out infinite;
 }
 .suspect-avatar {
-    width: 82px;
-    height: 82px;
-    margin: 0 auto 6px auto;
-    border-radius: 50%;
-    overflow: hidden;
-    border: 2.5px solid var(--glow-a, #ff4d4d);
-    --glow-a: #ff4d4d;
-    --glow-b: #ff9b9b;
-    animation: avatarGlowPulse 2.6s ease-in-out infinite;
-    background: #14080c;
+    width: 82px; height: 82px; margin: 0 auto 6px auto; border-radius: 50%; overflow: hidden;
+    border: 2.5px solid var(--glow-a, #ff4d4d); --glow-a: #ff4d4d; --glow-b: #ff9b9b;
+    animation: avatarGlowPulse 2.6s ease-in-out infinite; background: #14080c;
 }
-.suspect-avatar svg {
-    width: 100%;
-    height: 100%;
-    display: block;
-}
+.suspect-avatar svg { width: 100%; height: 100%; display: block; }
 .suspect-name { color: #fff; font-weight: 700; margin-top: 2px; font-size: 0.95rem; }
 .suspect-role { color: #ffb3b3; font-size: 0.72rem; letter-spacing: 1px; }
-
 [data-testid="stChatMessage"] {
-    background: rgba(255,255,255,0.06);
-    border: 1px solid rgba(255,80,80,0.3);
-    border-radius: 14px;
-    backdrop-filter: blur(10px);
-    margin-bottom: 8px;
-    padding: 10px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,80,80,0.3);
+    border-radius: 14px; backdrop-filter: blur(10px); margin-bottom: 8px; padding: 10px;
 }
 .stApp [data-testid="stChatMessage"] * { color: #f5f5ff; }
 .stButton > button {
-    background: linear-gradient(135deg, #7a0000, #ff2a2a);
-    color: #fff;
-    border: 1px solid #ff6b6b;
-    border-radius: 10px;
-    font-weight: 700;
-    letter-spacing: 1px;
+    background: linear-gradient(135deg, #7a0000, #ff2a2a); color: #fff;
+    border: 1px solid #ff6b6b; border-radius: 10px; font-weight: 700; letter-spacing: 1px;
     box-shadow: 0 0 14px rgba(255,42,42,0.35);
 }
-.stButton > button:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 0 22px rgba(255,82,82,0.85);
-    border-color: #fff;
-}
-[data-testid="stSidebar"] {
-    background: rgba(15, 5, 8, 0.72);
-    backdrop-filter: blur(14px);
-    border-right: 1px solid rgba(255,60,60,0.25);
-}
+.stButton > button:hover { transform: translateY(-2px); box-shadow: 0 0 22px rgba(255,82,82,0.85); border-color: #fff; }
+[data-testid="stSidebar"] { background: rgba(15, 5, 8, 0.72); backdrop-filter: blur(14px); border-right: 1px solid rgba(255,60,60,0.25); }
 [data-testid="stSidebar"] * { color: #ffe5e5; }
-[data-testid="stChatInput"] {
-    border-radius: 20px;
-    box-shadow: 0 0 18px #ff2a2a66;
-    background: rgba(255,255,255,0.08);
-}
+[data-testid="stChatInput"] { border-radius: 20px; box-shadow: 0 0 18px #ff2a2a66; background: rgba(255,255,255,0.08); }
 .verdict-win {
-    background: linear-gradient(135deg, #0b3d2e, #0f9b6c);
-    border: 2px solid #2eff9e;
-    box-shadow: 0 0 30px #2eff9e88;
-    border-radius: 16px;
-    padding: 20px;
-    text-align: center;
-    color: #fff;
-    font-weight: 800;
-    letter-spacing: 2px;
+    background: linear-gradient(135deg, #0b3d2e, #0f9b6c); border: 2px solid #2eff9e;
+    box-shadow: 0 0 30px #2eff9e88; border-radius: 16px; padding: 20px; text-align: center;
+    color: #fff; font-weight: 800; letter-spacing: 2px;
 }
 .verdict-lose {
-    background: linear-gradient(135deg, #3d0b0b, #9b0f0f);
-    border: 2px solid #ff2a2a;
-    box-shadow: 0 0 30px #ff2a2a88;
-    border-radius: 16px;
-    padding: 20px;
-    text-align: center;
-    color: #fff;
-    font-weight: 800;
-    letter-spacing: 2px;
+    background: linear-gradient(135deg, #3d0b0b, #9b0f0f); border: 2px solid #ff2a2a;
+    box-shadow: 0 0 30px #ff2a2a88; border-radius: 16px; padding: 20px; text-align: center;
+    color: #fff; font-weight: 800; letter-spacing: 2px;
 }
 .counter-pill {
-    display: inline-block;
-    padding: 4px 14px;
-    border-radius: 999px;
-    background: rgba(255,42,42,0.15);
-    border: 1px solid #ff2a2a;
-    color: #ffb3b3;
-    font-weight: 700;
-    font-size: 0.85rem;
-    box-shadow: 0 0 12px #ff2a2a55;
+    display: inline-block; padding: 4px 14px; border-radius: 999px;
+    background: rgba(255,42,42,0.15); border: 1px solid #ff2a2a; color: #ffb3b3;
+    font-weight: 700; font-size: 0.85rem; box-shadow: 0 0 12px #ff2a2a55;
     animation: redShadePulse 3s ease-in-out infinite;
 }
 .hint-box {
-    background: rgba(255, 215, 0, 0.08);
-    border: 1px dashed #ffd700;
-    border-radius: 12px;
-    padding: 10px 14px;
-    color: #ffeaa7;
-    margin: 8px 0;
-    box-shadow: 0 0 16px rgba(255, 215, 0, 0.2);
+    background: rgba(255, 215, 0, 0.08); border: 1px dashed #ffd700; border-radius: 12px;
+    padding: 10px 14px; color: #ffeaa7; margin: 8px 0; box-shadow: 0 0 16px rgba(255, 215, 0, 0.2);
 }
 </style>
 <div class="tape">🚧 CRIME SCENE — DO NOT CROSS — INTERROGATION IN PROGRESS 🚧</div>
@@ -226,7 +109,6 @@ header, [data-testid="stBottom"], [data-testid="stBottom"] > div {
 
 st.title("🚨 AI Interrogation Room")
 
-# ---------- PROCEDURAL POOLS ----------
 FIRST_NAMES = ["Viktor", "Maya", "Dmitri", "Elena", "Marcus", "Sofia", "Elias", "Nadia", "Haruto", "Clara", "Rafael", "Zara", "Lukas", "Amara", "Finn", "Priya", "Mateo", "Yuki", "Omar", "Tessa"]
 LAST_NAMES = ["Kane", "Chen", "Volkov", "Frost", "Reed", "Alvarez", "Vance", "Kovacs", "Sato", "Moreau", "Castillo", "Okafor", "Lindqvist", "Desai", "Sullivan", "Nakamura", "Haddad", "Novak", "Sterling", "Reyes"]
 ROLES = ["Nightclub Owner", "Art Dealer", "Security Chief", "Forensic Analyst", "Private Investigator", "Jazz Singer", "Museum Curator", "Corrupt Politician", "Tech Billionaire", "Underground Broker", "Celebrity Chef", "Airline Pilot", "Card Counter", "Toxicologist", "Insurance Adjuster", "Disgraced Professor", "Bodyguard", "Luxury Realtor", "Anonymous Blogger", "Clockmaker"]
@@ -240,7 +122,6 @@ ALIBIS = [
     "was fixing a jammed locker in the staff room",
 ]
 
-# 10 palettes × 2 glows = unique border colors
 AVATAR_PALETTES = [
     ("#ff4d4d", "#ff9b9b", "#2b0b12", "#ffd1d1"),
     ("#ff7b00", "#ffc266", "#2b150b", "#ffe0c2"),
@@ -254,7 +135,6 @@ AVATAR_PALETTES = [
     ("#ff5400", "#ff9f1c", "#240e05", "#ffe5d9"),
 ]
 
-# 15 headgear/hair styles
 HAIR_STYLES = [
     '<path d="M16 28 C22 14, 58 14, 64 28 L70 30 C70 33, 10 33, 10 30 Z" fill="{accent}"/>',
     '<path d="M20 28 C24 12, 56 12, 60 28 C52 21, 28 21, 20 28 Z" fill="{accent}"/>',
@@ -273,7 +153,6 @@ HAIR_STYLES = [
     '<circle cx="40" cy="16" r="8" fill="{accent}"/><rect x="22" y="20" width="36" height="8" rx="4" fill="{accent}"/>',
 ]
 
-# 10 facial accessory features
 FACE_FEATURES = [
     '',
     '<circle cx="34" cy="43" r="5" fill="none" stroke="{accent}" stroke-width="2"/><circle cx="46" cy="43" r="5" fill="none" stroke="{accent}" stroke-width="2"/><line x1="39" y1="43" x2="41" y2="43" stroke="{accent}" stroke-width="2"/>',
@@ -287,7 +166,6 @@ FACE_FEATURES = [
     '<rect x="35" y="39" width="10" height="6" rx="2" fill="none" stroke="{accent}" stroke-width="1.5"/>',
 ]
 
-# 8 clothing/collar shapes
 CLOTHING_STYLES = [
     '<path d="M24 68 C26 56, 54 56, 56 68 Z" fill="{accent}" opacity="0.8"/>',
     '<path d="M20 70 C24 54, 56 54, 60 70 Z" fill="{accent}" opacity="0.7"/>',
@@ -327,13 +205,8 @@ FIXED_QUESTIONS = 5
 
 
 def make_vector_avatar(seed: int) -> tuple[str, str, str]:
-    """
-    24,000+ unique vector avatars:
-    15 hairstyles × 10 features × 8 clothing × 10 palettes × 2 bg patterns.
-    """
     palette_idx = seed % len(AVATAR_PALETTES)
     glow_a, glow_b, bg, skin = AVATAR_PALETTES[palette_idx]
-
     hair_idx = (seed // len(AVATAR_PALETTES)) % len(HAIR_STYLES)
     feat_idx = (seed // (len(AVATAR_PALETTES) * len(HAIR_STYLES))) % len(FACE_FEATURES)
     cloth_idx = (seed // (len(AVATAR_PALETTES) * len(HAIR_STYLES) * len(FACE_FEATURES))) % len(CLOTHING_STYLES)
@@ -424,7 +297,6 @@ if "custom_question_limit" not in st.session_state:
 case = st.session_state.case
 suspects = case["suspects"]
 
-# ---------- SIDEBAR ----------
 with st.sidebar:
     st.markdown("### 🗂️ Case File")
     st.markdown(f"**{case['title']}**")
@@ -437,8 +309,7 @@ with st.sidebar:
     if use_custom:
         max_questions = st.slider(
             "Number of questions allowed:",
-            min_value=3,
-            max_value=20,
+            min_value=3, max_value=20,
             value=st.session_state.custom_question_limit,
             step=1,
         )
@@ -449,8 +320,7 @@ with st.sidebar:
 
     remaining = max(0, max_questions - st.session_state.questions_used)
     st.markdown(
-        f'<span class="counter-pill">❓ Questions left: '
-        f'{remaining} / {max_questions}</span>',
+        f'<span class="counter-pill">❓ Questions left: {remaining} / {max_questions}</span>',
         unsafe_allow_html=True,
     )
     st.markdown("---")
@@ -460,7 +330,6 @@ with st.sidebar:
     st.caption("Every click generates a brand-new crime, suspects, and culprit.")
 
 
-# ---------- LLM HELPERS ----------
 def build_suspect_system_prompt(suspect_name):
     me = next(s for s in suspects if s["name"] == suspect_name)
     is_culprit = suspect_name == case["culprit"]
@@ -478,8 +347,8 @@ def build_suspect_system_prompt(suspect_name):
         truth = (
             f"You ARE the culprit. You committed the crime at {case['location']}: {case['desc']}. "
             f"Your fake alibi is that you {me['alibi']}, which is a lie. "
-            "Deny everything, act defensive, subtly deflect blame toward one of the other suspects "
-            "by citing a fake suspicious detail about them, but never confess directly."
+            "Deny everything, act defensive, subtly deflect blame toward one of the other suspects, "
+            "but never confess directly."
         )
     else:
         innocent_target = next(s["name"] for s in suspects if s["name"] != suspect_name)
@@ -487,8 +356,7 @@ def build_suspect_system_prompt(suspect_name):
             f"You are INNOCENT. You did not commit the crime at {case['location']}: {case['desc']}. "
             f"Your real alibi is that you {me['alibi']}. "
             "Prove your innocence with concrete details, defend yourself firmly if accused, and "
-            f"you may point out suspicious behavior about the others (especially if someone tries to blame you, "
-            f"mention specific facts about {innocent_target} or another suspect's role/whereabouts)."
+            f"you may point out suspicious behavior about the others (especially {innocent_target})."
         )
 
     return (
@@ -496,8 +364,7 @@ def build_suspect_system_prompt(suspect_name):
         f"You are being interrogated about '{case['title']}' ({case['desc']}).\n"
         f"Other suspects in the room:\n{others_text}\n\n"
         f"{truth}\n"
-        "Rules: Reply in 1-2 short, tense, realistic sentences. Speak only dialogue. "
-        "Never say you are an AI."
+        "Rules: Reply in 1-2 short, tense, realistic sentences. Speak only dialogue. Never say you are an AI."
     )
 
 
@@ -539,19 +406,22 @@ def generate_accused_defense(suspect_name):
 
 
 def generate_hint():
-    culprit = next(s for s in suspects if s["name"] == case["culprit"])
-    innocent = [s for s in suspects if s["name"] != case["culprit"]]
-    style = random.choice(["quirk", "alibi", "pressure"])
-    if style == "quirk":
-        return f"💡 Detective Note: Watch {culprit['name']}'s habit — they {culprit['quirk']}. Pressure them on tiny timeline details."
-    elif style == "alibi":
-        inn = random.choice(innocent)
-        return f"💡 Detective Note: Cross-check {culprit['name']}'s alibi against {inn['name']}'s story. Someone is lying about the time window."
-    else:
-        return f"💡 Detective Note: {culprit['name']} ({culprit['role']}) gets defensive when asked about physical access near {case['location']}."
+    """
+    Vague, spoiler-free hints: never names the culprit, role, or unique quirk.
+    """
+    vague_hints = [
+        "💡 Detective Note: Don't trust the first alibi you hear — compare the timeline of every suspect.",
+        "💡 Detective Note: Someone is repeating their story a little too smoothly. Press for small physical details.",
+        "💡 Detective Note: Ask about the exact time window and who could physically reach the scene.",
+        "💡 Detective Note: Innocent people give concrete facts; a liar tends to deflect toward someone else.",
+        "💡 Detective Note: Check who benefits from the confusion around the location and the missing item.",
+        "💡 Detective Note: If a suspect points fingers quickly, ask what proof they actually have.",
+        "💡 Detective Note: Watch for contradictions between what two suspects claim happened during the blackout.",
+        "💡 Detective Note: Ask about access, keys, or proximity rather than asking directly 'did you do it'.",
+    ]
+    return random.choice(vague_hints)
 
 
-# ---------- SUSPECT PLATES WITH UNIQUE VECTOR AVATARS ----------
 cols = st.columns(len(suspects))
 for i, s in enumerate(suspects):
     with cols[i]:
@@ -571,7 +441,6 @@ for i, s in enumerate(suspects):
 
 st.markdown("---")
 
-# ---------- INTERROGATION PANEL ----------
 active = st.session_state.active_suspect
 suspect = next(s for s in suspects if s["name"] == active)
 st.markdown(f"#### 🎙️ Interrogating: {suspect['name']} — *{suspect['role']}* ({suspect['quirk']})")
@@ -613,7 +482,6 @@ if prompt and st.session_state.verdict is None:
         except requests.RequestException:
             st.error(f"Model '{MODEL}' isn't ready yet. Run `ollama pull {MODEL}` in the container.")
 
-# ---------- ACCUSATION CONFRONTATION FLOW ----------
 if st.session_state.verdict == "choosing":
     st.markdown("#### ⚖️ Who is the culprit?")
     acc_cols = st.columns(len(suspects))
