@@ -482,4 +482,89 @@ for i, s in enumerate(suspects):
                 {s['avatar_svg']}
             </div>
             <div class="suspect-name">{s['name']}</div>
-            <div class="suspect-role">{s['role'].
+            <div class="suspect-role">{s['role'].upper()}</div>
+        </div>
+        """, unsafe_allow_html=True)
+        if st.button(f"Talk to {s['name'].split()[0]}", key=f"sel_{s['name']}", use_container_width=True):
+            st.session_state.active_suspect = s["name"]
+            st.rerun()
+
+st.markdown("---")
+
+active = st.session_state.active_suspect
+suspect = next(s for s in suspects if s["name"] == active)
+st.markdown(f"#### 🎙️ Interrogating: {suspect['name']} — *{suspect['role']}* ({suspect['quirk']})")
+
+chat_box = st.container()
+with chat_box:
+    for turn in st.session_state.transcripts[active]:
+        st.chat_message(turn["role"]).write(turn["content"])
+    if not st.session_state.transcripts[active]:
+        st.caption("No questions yet. Ask something, request a hint, or accuse when ready.")
+
+left, mid, right = st.columns([3.6, 1, 1])
+with left:
+    prompt = st.chat_input(f"Ask {suspect['name']} a question...")
+with mid:
+    if st.button("💡 Hint", use_container_width=True, disabled=st.session_state.verdict is not None):
+        st.session_state.hint = generate_hint()
+        st.rerun()
+with right:
+    if st.button("⚖️ ACCUSE", use_container_width=True, disabled=st.session_state.verdict is not None):
+        st.session_state.verdict = "choosing"
+        st.rerun()
+
+if st.session_state.hint:
+    st.markdown(f'<div class="hint-box">{st.session_state.hint}</div>', unsafe_allow_html=True)
+
+if prompt and st.session_state.verdict is None:
+    if st.session_state.questions_used >= max_questions:
+        st.warning("No questions left — you must accuse someone.")
+    else:
+        st.session_state.questions_used += 1
+        history = st.session_state.transcripts[active]
+        history.append({"role": "user", "content": prompt})
+        try:
+            with st.chat_message("assistant"):
+                answer = st.write_stream(ask_suspect(active, history, prompt))
+            history.append({"role": "assistant", "content": answer})
+            st.rerun()
+        except requests.RequestException:
+            st.error(f"Model '{MODEL}' isn't ready yet. Run `ollama pull {MODEL}` in the container.")
+
+if st.session_state.verdict == "choosing":
+    st.markdown("#### ⚖️ Who is the culprit?")
+    acc_cols = st.columns(len(suspects))
+    for i, s in enumerate(suspects):
+        with acc_cols[i]:
+            if st.button(f"Accuse {s['name'].split()[0]}", key=f"acc_{s['name']}", use_container_width=True):
+                st.session_state.accused_name = s["name"]
+                with st.spinner(f"{s['name']} is defending themselves..."):
+                    st.session_state.accused_defense = generate_accused_defense(s["name"])
+                st.session_state.verdict = ("correct" if s["name"] == case["culprit"] else "wrong", s["name"])
+                st.rerun()
+    if st.button("↩️ Back to interrogation"):
+        st.session_state.verdict = None
+        st.rerun()
+
+if isinstance(st.session_state.verdict, tuple):
+    outcome, accused = st.session_state.verdict
+    if st.session_state.accused_defense:
+        st.chat_message("assistant").write(
+            f"**{accused} (under accusation):** \"{st.session_state.accused_defense}\""
+        )
+    if outcome == "correct":
+        st.markdown(
+            f'<div class="verdict-win">✅ CASE CLOSED — {accused} was the culprit. '
+            f'You cracked {case["title"]}.</div>',
+            unsafe_allow_html=True,
+        )
+    else:
+        st.markdown(
+            f'<div class="verdict-lose">❌ WRONG ACCUSATION — {accused} proved their innocence. '
+            f'The real culprit was {case["culprit"]} and walked free.</div>',
+            unsafe_allow_html=True,
+        )
+    if st.button("🔄 Generate New Case", use_container_width=True):
+        make_case()
+        st.rerun()
