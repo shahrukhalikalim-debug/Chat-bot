@@ -34,10 +34,45 @@ Step into the shoes of a lead detective on a fresh case:
 
 ## 🚀 Setup & Run
 
-### 🐳 Option 1: Run with Docker (Recommended)
+## Option 1: Local deployment (on your Linux VM)
 
-Make sure Docker is installed 🐋, then build and run:
+- **Requirements:** 4 GB RAM or more and about 20 GB of free disk.
+- **Install Docker:** `sudo apt update && sudo apt install -y docker.io unzip`
+- **Unzip the project:** `unzip Chat-bot-main.zip && cd Chat-bot-main`
+- **Build:** `sudo docker build -t chatbot .`
+- **Run:** `sudo docker run -d --name chatbot --restart unless-stopped -p 8501:8501 chatbot`
+- **Access:** allow port 8501 in the VM's security group, then open `http://YOUR_VM_IP:8501`.
 
-```bash
-docker build -t interrogation-room .
-docker run -p 8501:8501 interrogation-room
+## Option 2: AWS with ECR, ECS Fargate and a load balancer
+
+Your `deploy.yml` expects region `ap-southeast-2` (Sydney), so create everything there.
+
+**IAM**
+- **User for GitHub:** create `github-deployer` with `AmazonEC2ContainerRegistryPowerUser` and `AmazonECS_FullAccess`, then create an access key.
+- **Role for ECS:** create `ecsTaskExecutionRole` (trusted service: Elastic Container Service Task) with `AmazonECSTaskExecutionRolePolicy`.
+
+**ECR and image**
+- **Repository:** create a private one named `chatbot`.
+- **GitHub secrets:** push the project to a GitHub repo, then add `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` under Settings → Secrets and variables → Actions.
+- **First push:** push to `main` or run the workflow manually. It builds and uploads the image, and skips deployment because the service doesn't exist yet.
+
+**Cluster and task definition**
+- **Cluster:** create `chatbot-cluster` using Fargate.
+- **Task definition:** Linux/x86_64, 2 vCPU, 4 GB memory, with `ecsTaskExecutionRole` as the execution role.
+- **Container:** use the image URI ending in `chatbot:latest`, with container port `8501`.
+
+**Security groups and load balancer**
+- **ALB security group:** allow HTTP 80 from `0.0.0.0/0`.
+- **Task security group:** allow 8501 only from the ALB security group.
+- **Target group:** type **IP**, HTTP port 8501, health check path `/_stcore/health`.
+- **Load balancer:** an internet-facing Application Load Balancer across two public subnets, with listener port 80 forwarding to the target group.
+
+**Service**
+- **Create:** `chatbot-service` in the cluster, using Fargate with 1 desired task.
+- **Network:** pick the public subnets and task security group, and enable **public IP** so it can pull the image.
+- **Load balancing:** attach your ALB and target group, with a health check grace period of 120 seconds.
+
+**Finish**
+- **Open:** `http://YOUR_ALB_DNS_NAME`
+- **Updates:** each push to `main` now rebuilds and redeploys automatically.
+- **Cost:** Fargate and the ALB charge while they run, so delete the service and load balancer when you're done practising.
